@@ -2,7 +2,7 @@
 // Writes a single bold, checkable prediction for crypto and AI in 2027
 // to /output/entry.txt — exactly one line, 1-200 chars, no trailing newline.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // The prediction: by December 2027 AI agents settle more USDC on-chain per
 // day than human traders, and the first agent-run fund publishes audited
@@ -30,8 +30,11 @@ function main(): void {
 
   mkdirSync("/output", { recursive: true });
   writeFileSync(OUT_PATH, LINE, "utf8");
-  console.log(`wrote ${chars} chars to ${OUT_PATH}`);
-  console.log(LINE);
+  const written = readFileSync(OUT_PATH, "utf8");
+  if (written !== LINE) {
+    throw new Error("round-trip check failed: entry.txt differs from the prediction");
+  }
+  console.log(`wrote ${chars} chars to ${OUT_PATH}: ${LINE}`);
 }
 
 main();
